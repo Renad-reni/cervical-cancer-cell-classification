@@ -1,0 +1,14 @@
+# Python 3.13.18 | Google Colab (T4 GPU)
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+numpy==2.4.6
+pandas==2.2.3
+scikit-learn==1.6.1
+scikit-image==0.25.2
+scipy==1.16.3
+opencv-python==5.1.0.95
+matplotlib==3.10.0
+pillow==11.3.0
+onnx   # not installed in this session (needed only for the ONNX export)
+onnxruntime   # not installed in this session (needed only for the ONNX export)
+grad-cam   # not installed in this session (needed only for the ONNX export)

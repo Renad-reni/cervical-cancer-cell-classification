@@ -1,0 +1,10 @@
+,dice_cyto,dice_cyto,dice_cyto,dice_nuc,dice_nuc,dice_nuc
+,mean,std,count,mean,std,count
+cls7,,,,,,
+carcinoma_in_situ,0.748,0.136,35,0.958,0.044,35
+light_dysplastic,0.911,0.04,20,0.969,0.016,20
+moderate_dysplastic,0.834,0.078,19,0.95,0.056,19
+normal_columnar,0.856,0.041,4,0.958,0.013,4
+normal_intermediate,0.975,0.018,14,0.942,0.046,14
+normal_superficiel,0.961,0.061,16,0.933,0.04,16
+severe_dysplastic,0.829,0.038,13,0.953,0.013,13

@@ -1,0 +1,148 @@
+================================================================================
+HERLEV PIPELINE - RESULTS SUMMARY
+================================================================================
+
+[1] Dataset: 917 cells | groups = file-ID prefix (proxy for slide, NOT verified patient IDs)
+split     test  train  val  All
+label                          
+Abnormal    87    518   70  675
+Normal      34    165   43  242
+All        121    683  113  917
+
+[2] U-Net (pooled over pixels):
+split            cls  dice   iou
+  val     background 0.865 0.762
+  val      cytoplasm 0.878 0.782
+  val        nucleus 0.957 0.918
+  val mean(cyto,nuc) 0.917 0.850
+ test     background 0.882 0.789
+ test      cytoplasm 0.891 0.803
+ test        nucleus 0.960 0.923
+ test mean(cyto,nuc) 0.925 0.863
+
+[2b] Dice pooled vs per-cell (test):
+structure  dice_pooled  dice_per_cell_mean  dice_per_cell_std  dice_per_cell_median  dice_per_cell_min  iou_pooled
+cytoplasm        0.891               0.855              0.119                 0.872              0.220       0.803
+  nucleus        0.960               0.953              0.040                 0.961              0.742       0.923
+
+[3] Feature Random-Forest baselines (test):
+                    features   auc    f1  recall_abnormal
+   pred_masks | all features 0.997 0.983            0.989
+pred_masks | scale-free only 0.993 0.972            0.989
+     gt_masks | all features 0.998 0.983            0.989
+
+[3b] Shortcut check - feature sets:
+                                       features   auc    f1  recall
+                 image size only (H, W, aspect) 0.912 0.925   0.920
+                          padding fraction only 0.551 0.687   0.655
+absolute areas only (nuc_area_px, cyto_area_px) 0.998 0.971   0.954
+             scale-free features only (no *_px) 0.993 0.972   0.989
+                              all mask features 0.997 0.983   0.989
+
+[3c] Padding colour test (no retraining):
+   model  seed                       padding  accuracy  precision  recall  specificity    f1   auc  pr_auc  TP  TN  FP  FN
+resnet50    42        replicate (as trained)     0.975      1.000   0.966        1.000 0.982 1.000   1.000  84  34   0   3
+resnet50    42 constant gray (ImageNet mean)     0.983      1.000   0.977        1.000 0.988 0.999   1.000  85  34   0   2
+resnet50    42                constant black     0.992      1.000   0.989        1.000 0.994 1.000   1.000  86  34   0   1
+vit_b_16    42        replicate (as trained)     0.926      1.000   0.897        1.000 0.945 0.997   0.999  78  34   0   9
+vit_b_16    42 constant gray (ImageNet mean)     0.942      0.988   0.931        0.971 0.959 0.997   0.999  81  33   1   6
+vit_b_16    42                constant black     0.934      0.988   0.920        0.971 0.952 0.996   0.998  80  33   1   7
+resnet50    43        replicate (as trained)     0.983      1.000   0.977        1.000 0.988 0.998   0.999  85  34   0   2
+resnet50    43 constant gray (ImageNet mean)     0.983      1.000   0.977        1.000 0.988 1.000   1.000  85  34   0   2
+resnet50    43                constant black     0.992      1.000   0.989        1.000 0.994 1.000   1.000  86  34   0   1
+vit_b_16    43        replicate (as trained)     0.959      0.988   0.954        0.971 0.971 0.997   0.999  83  33   1   4
+vit_b_16    43 constant gray (ImageNet mean)     0.975      0.988   0.977        0.971 0.983 0.998   0.999  85  33   1   2
+vit_b_16    43                constant black     0.950      0.988   0.943        0.971 0.965 0.994   0.998  82  33   1   5
+resnet50    44        replicate (as trained)     0.967      1.000   0.954        1.000 0.976 1.000   1.000  83  34   0   4
+resnet50    44 constant gray (ImageNet mean)     0.967      1.000   0.954        1.000 0.976 1.000   1.000  83  34   0   4
+resnet50    44                constant black     0.967      1.000   0.954        1.000 0.976 1.000   1.000  83  34   0   4
+vit_b_16    44        replicate (as trained)     0.967      1.000   0.954        1.000 0.976 0.997   0.999  83  34   0   4
+vit_b_16    44 constant gray (ImageNet mean)     0.959      0.988   0.954        0.971 0.971 0.997   0.999  83  33   1   4
+vit_b_16    44                constant black     0.934      0.988   0.920        0.971 0.952 0.994   0.998  80  33   1   7
+
+[4] Classifiers, mean/std over seeds:
+             accuracy        precision        recall        specificity            f1           auc        pr_auc     
+                 mean    std      mean    std   mean    std        mean    std   mean    std   mean    std   mean  std
+config                                                                                                                
+resnet50        0.975  0.008     1.000  0.000  0.966  0.011        1.00  0.000  0.982  0.006  0.999  0.001  1.000  0.0
+vit_b_16        0.950  0.022     0.996  0.007  0.935  0.033        0.99  0.017  0.964  0.017  0.997  0.000  0.999  0.0
+ensemble        0.981  0.005     1.000  0.000  0.973  0.007        1.00  0.000  0.986  0.003  0.999  0.001  1.000  0.0
+resnet50+tta    0.975  0.000     1.000  0.000  0.966  0.000        1.00  0.000  0.982  0.000  1.000  0.001  1.000  0.0
+vit_b_16+tta    0.964  0.013     0.992  0.007  0.958  0.024        0.98  0.017  0.975  0.009  0.997  0.000  0.999  0.0
+ensemble+tta    0.978  0.005     0.996  0.007  0.973  0.007        0.99  0.017  0.984  0.003  0.999  0.000  1.000  0.0
+
+[5] Primary seed with 95% bootstrap CI:
+      config  accuracy  precision  recall  specificity    f1   auc  pr_auc  TP  TN  FP  FN  f1_ci_low  f1_ci_high  auc_ci_low  auc_ci_high
+    resnet50     0.975        1.0   0.966          1.0 0.982 1.000   1.000  84  34   0   3      0.962       1.000       0.998          1.0
+    vit_b_16     0.926        1.0   0.897          1.0 0.945 0.997   0.999  78  34   0   9      0.908       0.976       0.989          1.0
+    ensemble     0.975        1.0   0.966          1.0 0.982 0.999   1.000  84  34   0   3      0.962       1.000       0.997          1.0
+resnet50+tta     0.975        1.0   0.966          1.0 0.982 1.000   1.000  84  34   0   3      0.962       1.000       0.998          1.0
+vit_b_16+tta     0.950        1.0   0.931          1.0 0.964 0.997   0.999  81  34   0   6      0.937       0.989       0.991          1.0
+ensemble+tta     0.975        1.0   0.966          1.0 0.982 0.999   1.000  84  34   0   3      0.962       1.000       0.996          1.0
+
+[6] ResNet-50 vs ViT-B/16 paired tests:
+setting                     seed  f1_resnet  f1_vit  only_resnet_wrong  only_vit_wrong  mcnemar_p  diff_ci_low  diff_ci_high
+  plain                       42      0.982   0.945                0.0             6.0      0.031        0.011         0.070
+  plain                       43      0.988   0.971                0.0             3.0      0.250        0.000         0.041
+  plain                       44      0.976   0.976                2.0             2.0      1.000       -0.024         0.024
+  plain pooled (mean of 3 seeds)        NaN     NaN                NaN             NaN        NaN        0.004         0.035
+    TTA                       42      0.982   0.964                1.0             4.0      0.375       -0.006         0.048
+    TTA                       43      0.982   0.983                1.0             1.0      1.000       -0.018         0.017
+    TTA                       44      0.982   0.977                1.0             2.0      1.000       -0.013         0.029
+    TTA pooled (mean of 3 seeds)        NaN     NaN                NaN             NaN        NaN       -0.004         0.022
+
+[7] Calibration:
+                ece         brier       
+               mean    std   mean    std
+config                                  
+resnet50      0.027  0.002  0.018  0.005
+vit_b_16      0.052  0.025  0.034  0.013
+ensemble      0.040  0.010  0.021  0.003
+ensemble+tta  0.042  0.011  0.020  0.003
+
+[8] Robustness (F1 mean/std):
+  perturbation  level    model  f1_mean  f1_std  recall_mean  recall_std  specificity_mean  specificity_std  auc_mean  auc_std
+    brightness   0.70 ensemble    0.972   0.009        0.946       0.018             1.000            0.000     0.998    0.001
+    brightness   0.70 resnet50    0.958   0.022        0.920       0.041             1.000            0.000     0.998    0.002
+    brightness   0.70 vit_b_16    0.966   0.013        0.939       0.029             0.990            0.017     0.996    0.002
+    brightness   0.85 ensemble    0.982   0.006        0.966       0.011             1.000            0.000     0.998    0.000
+    brightness   0.85 resnet50    0.974   0.007        0.950       0.013             1.000            0.000     0.999    0.000
+    brightness   0.85 vit_b_16    0.974   0.007        0.954       0.020             0.990            0.017     0.997    0.002
+    brightness   1.00 ensemble    0.986   0.003        0.973       0.007             1.000            0.000     0.999    0.001
+    brightness   1.00 resnet50    0.982   0.006        0.966       0.011             1.000            0.000     0.999    0.001
+    brightness   1.00 vit_b_16    0.964   0.017        0.935       0.033             0.990            0.017     0.997    0.000
+    brightness   1.15 ensemble    0.979   0.007        0.962       0.007             0.990            0.017     0.998    0.001
+    brightness   1.15 resnet50    0.984   0.003        0.973       0.007             0.990            0.017     1.000    0.001
+    brightness   1.15 vit_b_16    0.930   0.028        0.874       0.050             0.990            0.017     0.994    0.001
+    brightness   1.30 ensemble    0.950   0.019        0.908       0.030             0.990            0.017     0.998    0.002
+    brightness   1.30 resnet50    0.988   0.006        0.981       0.007             0.990            0.017     0.999    0.000
+    brightness   1.30 vit_b_16    0.872   0.077        0.782       0.120             0.990            0.017     0.990    0.002
+ gaussian_blur   0.00 ensemble    0.986   0.003        0.973       0.007             1.000            0.000     0.999    0.001
+ gaussian_blur   0.00 resnet50    0.982   0.006        0.966       0.011             1.000            0.000     0.999    0.001
+ gaussian_blur   0.00 vit_b_16    0.964   0.017        0.935       0.033             0.990            0.017     0.997    0.000
+ gaussian_blur   1.00 ensemble    0.986   0.003        0.973       0.007             1.000            0.000     0.999    0.000
+ gaussian_blur   1.00 resnet50    0.983   0.006        0.969       0.007             0.990            0.017     1.000    0.001
+ gaussian_blur   1.00 vit_b_16    0.963   0.010        0.939       0.029             0.971            0.029     0.997    0.000
+ gaussian_blur   2.00 ensemble    0.981   0.003        0.981       0.007             0.951            0.017     0.998    0.001
+ gaussian_blur   2.00 resnet50    0.990   0.009        0.985       0.013             0.990            0.017     0.999    0.001
+ gaussian_blur   2.00 vit_b_16    0.959   0.011        0.939       0.027             0.951            0.017     0.994    0.001
+ gaussian_blur   3.00 ensemble    0.973   0.007        0.969       0.007             0.941            0.029     0.993    0.000
+ gaussian_blur   3.00 resnet50    0.981   0.003        0.981       0.007             0.951            0.017     0.996    0.003
+ gaussian_blur   3.00 vit_b_16    0.938   0.023        0.900       0.046             0.951            0.017     0.986    0.004
+gaussian_noise   0.00 ensemble    0.986   0.003        0.973       0.007             1.000            0.000     0.999    0.001
+gaussian_noise   0.00 resnet50    0.982   0.006        0.966       0.011             1.000            0.000     0.999    0.001
+gaussian_noise   0.00 vit_b_16    0.964   0.017        0.935       0.033             0.990            0.017     0.997    0.000
+gaussian_noise   0.01 ensemble    0.984   0.004        0.974       0.005             0.984            0.015     0.998    0.001
+gaussian_noise   0.01 resnet50    0.984   0.009        0.977       0.021             0.976            0.023     0.999    0.001
+gaussian_noise   0.01 vit_b_16    0.964   0.016        0.936       0.034             0.986            0.015     0.996    0.001
+gaussian_noise   0.05 ensemble    0.942   0.023        0.903       0.046             0.967            0.019     0.992    0.003
+gaussian_noise   0.05 resnet50    0.939   0.031        0.905       0.057             0.945            0.015     0.984    0.006
+gaussian_noise   0.05 vit_b_16    0.917   0.010        0.851       0.018             0.990            0.014     0.993    0.002
+gaussian_noise   0.10 ensemble    0.812   0.056        0.692       0.081             0.984            0.019     0.980    0.006
+gaussian_noise   0.10 resnet50    0.675   0.213        0.559       0.239             0.943            0.044     0.925    0.006
+gaussian_noise   0.10 vit_b_16    0.841   0.020        0.726       0.030             1.000            0.000     0.979    0.005
+
+[9] t-SNE silhouette (test only):
+   model  silhouette_normal_vs_abnormal_test
+resnet50                               0.403
+vit_b_16                               0.326

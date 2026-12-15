@@ -1,0 +1,4 @@
+idx,name,cls7,true,prob,pred,err
+466,153701139-153701158-004.BMP,moderate_dysplastic,1,0.05014425,0,True
+467,153701139-153701158-005.BMP,moderate_dysplastic,1,0.46520525,0,True
+851,153659229-153659243-001.BMP,severe_dysplastic,1,0.44854704,0,True

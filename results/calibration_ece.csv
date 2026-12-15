@@ -1,0 +1,7 @@
+,ece,ece,brier,brier
+,mean,std,mean,std
+config,,,,
+resnet50,0.027,0.0018,0.0175,0.0048
+vit_b_16,0.0522,0.0247,0.0344,0.0133
+ensemble,0.0397,0.0099,0.0207,0.0032
+ensemble+tta,0.0417,0.0114,0.0201,0.003
